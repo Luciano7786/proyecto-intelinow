@@ -76,7 +76,7 @@ export default function ModoSupermercado() {
               className="btn btn-primary"
               style={{ marginTop: '1rem' }}
             >
-              Comenzar a Escanear/Agregar
+              Comenzar a Agregar
             </button>
           </div>
         ) : (

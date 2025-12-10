@@ -6,41 +6,58 @@ import {
   where, 
   getDocs, 
   deleteDoc, 
-  doc
+  doc,
+  onSnapshot,
+  writeBatch
 } from 'firebase/firestore';
 
 const COLECCION_NECESIDADES = 'necesidades';
 const COLECCION_HISTORIAL = 'historial';
 
 export const ServicioCompras = {
-  // === NECESIDADES ===
+  // === NECESIDADES (TIEMPO REAL) ===
   
-  // Obtener lista de necesidades de un usuario
-  obtenerNecesidades: async (idUsuario) => {
+  // Suscribirse a lista de necesidades de un GRUPO
+  suscribirseNecesidades: (idGrupo, callback) => {
+    if (!idGrupo) return () => {};
+
+    const q = query(
+        collection(db, COLECCION_NECESIDADES), 
+        where("groupId", "==", idGrupo) 
+    );
+
+    // onSnapshot devuelve una función para desuscribirse
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const necesidades = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      callback(necesidades);
+    });
+
+    return unsubscribe;
+  },
+
+  // Método Legacy para migration o carga inicial si se requiere
+  obtenerNecesidadesLegacy: async (idUsuario) => {
     try {
       const q = query(collection(db, COLECCION_NECESIDADES), where("userId", "==", idUsuario));
       const snapshot = await getDocs(q);
       return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     } catch (error) {
-      console.error("Error al obtener necesidades:", error);
+      console.error("Error al obtener necesidades legacy:", error);
       return [];
     }
   },
 
-  // Agregar necesidad
-  agregarNecesidad: async (idUsuario, texto) => {
+  // Agregar necesidad a un GRUPO
+  agregarNecesidad: async (idGrupo, texto, idUsuarioCreador) => {
     try {
       const docRef = await addDoc(collection(db, COLECCION_NECESIDADES), {
-        userId: idUsuario,
+        groupId: idGrupo,     
+        createdBy: idUsuarioCreador,
         texto,
-        completado: false, // Podríamos traducir a español en base de datos, pero rompe compatibilidad. Mantendremos keys de DB en inglés si es 'userId', etc. pero aquí es una decisión.
-        // El usuario pidió "todo código en inglés renombrarlo a español".
-        // Renombrar campos de base de datos es riesgoso si ya hay datos producción.
-        // ASUMIRÉ que las llaves del objeto de base de datos se quedan en inglés (userId, createdAt, etc) por estándar técnico, 
-        // pero las funciones y variables locales sí se traducen.
+        completado: false,
         createdAt: new Date().toISOString()
       });
-      return { id: docRef.id, texto, userId: idUsuario, completado: false };
+      return { id: docRef.id, texto, groupId: idGrupo, completado: false };
     } catch (error) {
       console.error("Error al agregar necesidad:", error);
       throw error;
@@ -57,14 +74,45 @@ export const ServicioCompras = {
     }
   },
 
-  // === HISTORIAL DE COMPRAS ===
+  // Método para MIGRAR datos de un usuario a un grupo
+  migrarDatosUsuarioAGrupo: async (idUsuario, idGrupo) => {
+    try {
+        const q = query(collection(db, COLECCION_NECESIDADES), where("userId", "==", idUsuario));
+        const snapshot = await getDocs(q);
+        
+        const batch = writeBatch(db);
+        let count = 0;
 
-  // Guardar una compra cerrada (ticket)
-  guardarCompra: async (idUsuario, datosCompra) => {
-    // datosCompra: { fecha, total, productos: [], ahorro }
+        snapshot.docs.forEach((documento) => {
+            const data = documento.data();
+            // Solo migrar si no tiene groupId asignado
+            if (!data.groupId) {
+                const docRef = doc(db, COLECCION_NECESIDADES, documento.id);
+                // Mantenemos userId pero agregamos groupId
+                batch.update(docRef, { 
+                    groupId: idGrupo
+                });
+                count++;
+            }
+        });
+        
+        if (count > 0) {
+            await batch.commit();
+            console.log(`Se migraron ${count} items al grupo ${idGrupo}`);
+        }
+    } catch (e) {
+        console.error("Error migrando datos:", e);
+    }
+  },
+
+  // === HISTORIAL DE COMPRAS (GRUPO) ===
+
+  // Guardar una compra cerrada (ticket) en el grupo
+  guardarCompra: async (idGrupo, datosCompra, idUsuario) => {
     try {
       const docRef = await addDoc(collection(db, COLECCION_HISTORIAL), {
-        userId: idUsuario,
+        groupId: idGrupo,
+        createdBy: idUsuario,
         ...datosCompra,
         createdAt: new Date().toISOString()
       });
@@ -75,16 +123,16 @@ export const ServicioCompras = {
     }
   },
 
-  // Obtener historial completo
-  obtenerHistorial: async (idUsuario) => {
+  // Obtener historial completo del grupo
+  obtenerHistorial: async (idGrupo) => {
     try {
-      // Ordenamos en el cliente (JavaScript)
-      const q = query(collection(db, COLECCION_HISTORIAL), where("userId", "==", idUsuario));
+      if (!idGrupo) return [];
+
+      const q = query(collection(db, COLECCION_HISTORIAL), where("groupId", "==", idGrupo));
       const snapshot = await getDocs(q);
       
       const historial = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       
-      // Ordenar por fecha descendente (más reciente primero)
       return historial.sort((a, b) => {
           const fechaA = new Date(a.fecha || 0);
           const fechaB = new Date(b.fecha || 0);

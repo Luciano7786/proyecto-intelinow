@@ -3,11 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
     <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="InteliNow - Tu asistente de compras inteligente" />
+    <meta
+      name="description"
+      content="InteliNow - Tu asistente de compras inteligente"
+    />
     <link rel="apple-touch-icon" href="/logo.svg" />
     <title>InteliNow - Compras Inteligentes</title>
+
+    <!-- CAPA 5: Anti-Clickjacking (Frame Buster) -->
+    <style id="antiClickjack">
+      body {
+        display: none !important;
+      }
+    </style>
+    <script type="text/javascript">
+      if (self === top) {
+        var antiClickjack = document.getElementById("antiClickjack");
+        antiClickjack.parentNode.removeChild(antiClickjack);
+      } else {
+        top.location = self.location;
+      }
+    </script>
+
+    <!-- CSP Básico: Prevenir inyección de scripts externos no autorizados -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com;"
+    />
   </head>
   <body>
     <div id="root"></div>

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { usarCompras } from '../context/ContextoCompras';
-import EscanerCodigoBarras from './EscanerCodigoBarras';
 
 const CATEGORIAS = [
   'Almacén', 'Frescos', 'Bebidas', 'Limpieza', 
@@ -17,7 +16,7 @@ const PUNTAJES_CALIDAD = {
 export default function FormularioProducto({ alGuardar, alCancelar }) {
   const { obtenerProductosPrevios } = usarCompras();
   const sugerencias = obtenerProductosPrevios(); // Array de strings
-  const [mostrarEscaner, setMostrarEscaner] = useState(false);
+  
   const [datosFormulario, setDatosFormulario] = useState({
     descripcion: '',
     marca: '',
@@ -95,25 +94,8 @@ export default function FormularioProducto({ alGuardar, alCancelar }) {
                   placeholder="Ej: Arroz largo fino" 
                   autoFocus 
                   list="sugerencias-productos"
-                  style={{ paddingRight: '2.5rem' }} 
+                  style={{ width: '100%' }} 
                />
-               <button 
-                 type="button" 
-                 onClick={() => setMostrarEscaner(true)}
-                 style={{ 
-                   position: 'absolute', 
-                   right: '5px', 
-                   top: '50%', 
-                   transform: 'translateY(-50%)', 
-                   background: 'none', 
-                   border: 'none', 
-                   cursor: 'pointer',
-                   fontSize: '1.2rem' 
-                 }}
-                 title="Escanear Código de Barras"
-               >
-                 📷
-               </button>
             </div>
             <datalist id="sugerencias-productos">
                {sugerencias.map((item, index) => (
@@ -121,16 +103,6 @@ export default function FormularioProducto({ alGuardar, alCancelar }) {
                ))}
             </datalist>
           </div>
-
-          {mostrarEscaner && (
-            <EscanerCodigoBarras 
-              alDetectar={(codigo) => {
-                setDatosFormulario(prev => ({ ...prev, descripcion: `Prod. ${codigo}`, categoria: 'Otros' }));
-                setMostrarEscaner(false);
-              }}
-              alCerrar={() => setMostrarEscaner(false)}
-            />
-          )}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div className="input-group">

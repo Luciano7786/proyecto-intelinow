@@ -2,68 +2,71 @@
    SISTEMA DE DISEÑO - INTELINOW
    ========================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
 :root {
   /* =========================
      PALETA DE COLORES (LIGHT)
      ========================= */
-  --primary: #4F46E5;       /* Indigo 600 */
-  --primary-dark: #4338CA;  /* Indigo 700 */
-  --primary-light: #EEF2FF; /* Indigo 50 */
-  
-  --secondary: #10B981;     /* Emerald 500 */
-  --accent: #F59E0B;        /* Amber 500 */
-  --danger: #EF4444;        /* Red 500 */
+  --primary: #4f46e5; /* Indigo 600 */
+  --primary-dark: #4338ca; /* Indigo 700 */
+  --primary-light: #eef2ff; /* Indigo 50 */
 
-  --bg-body: #F3F4F6;       /* Cool Gray 100 */
-  --bg-card: #FFFFFF;       /* White */
-  --bg-input: #F9FAFB;      /* Gray 50 */
+  --secondary: #10b981; /* Emerald 500 */
+  --accent: #f59e0b; /* Amber 500 */
+  --danger: #ef4444; /* Red 500 */
 
-  --text-main: #111827;     /* Gray 900 */
-  --text-secondary: #4B5563;/* Gray 600 */
-  --text-muted: #9CA3AF;    /* Gray 400 */
-  --text-inverse: #FFFFFF;
+  --bg-body: #f3f4f6; /* Cool Gray 100 */
+  --bg-card: #ffffff; /* White */
+  --bg-input: #f9fafb; /* Gray 50 */
 
-  --border-color: #E5E7EB;  /* Gray 200 */
+  --text-main: #111827; /* Gray 900 */
+  --text-secondary: #4b5563; /* Gray 600 */
+  --text-muted: #9ca3af; /* Gray 400 */
+  --text-inverse: #ffffff;
+
+  --border-color: #e5e7eb; /* Gray 200 */
 
   /* Sombras Suaves */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.05);
-  --shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.05);
+  --shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1),
+    0 8px 10px -6px rgb(0 0 0 / 0.1);
 
   /* Configuraciones */
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
 
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
   line-height: 1.5;
 }
 
 /* =========================
    PALETA DE COLORES (DARK)
    ========================= */
-[data-theme='dark'] {
-  --primary: #6366F1;       /* Indigo 500 (más brillante para dark) */
-  --primary-dark: #818CF8;  /* Indigo 400 */
-  --primary-light: #1E1B4B; /* Indigo 950 */
-  
-  --bg-body: #111827;       /* Gray 900 */
-  --bg-card: #1F2937;       /* Gray 800 */
-  --bg-input: #374151;      /* Gray 700 */
+[data-theme="dark"] {
+  --primary: #6366f1; /* Indigo 500 (más brillante para dark) */
+  --primary-dark: #818cf8; /* Indigo 400 */
+  --primary-light: #1e1b4b; /* Indigo 950 */
 
-  --text-main: #F9FAFB;     /* Gray 50 */
-  --text-secondary: #D1D5DB;/* Gray 300 */
-  --text-muted: #9CA3AF;    /* Gray 400 */
-  
-  --border-color: #374151;  /* Gray 700 */
+  --bg-body: #111827; /* Gray 900 */
+  --bg-card: #1f2937; /* Gray 800 */
+  --bg-input: #374151; /* Gray 700 */
+
+  --text-main: #f9fafb; /* Gray 50 */
+  --text-secondary: #d1d5db; /* Gray 300 */
+  --text-muted: #9ca3af; /* Gray 400 */
+
+  --border-color: #374151; /* Gray 700 */
 
   /* Ajuste de sombras para dark mode (más sutiles o glow) */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.2);
-  --shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+  --shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.5),
+    0 8px 10px -6px rgb(0 0 0 / 0.5);
 }
 
 /* Configuración General */
@@ -75,7 +78,9 @@
    RESET Y BASE
    ========================================= */
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -127,7 +132,8 @@ body {
   padding: 1.25rem;
   margin-bottom: 1rem;
   border: 1px solid var(--border-color);
-  transition: box-shadow 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
+  transition: box-shadow 0.2s ease, background-color 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .card:hover {
@@ -188,7 +194,8 @@ body {
   color: var(--text-secondary);
 }
 
-.input, .select {
+.input,
+.select {
   width: 100%;
   padding: 0.625rem;
   border: 1px solid var(--border-color);
@@ -196,10 +203,12 @@ body {
   background-color: var(--bg-input);
   font-size: 1rem;
   color: var(--text-main);
-  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.3s ease, color 0.3s ease;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.3s ease,
+    color 0.3s ease;
 }
 
-.input:focus, .select:focus {
+.input:focus,
+.select:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); /* Ajustado color a var genérica si fuera posible, hardcodeado indigo light */
@@ -207,9 +216,21 @@ body {
 }
 
 /* Títulos */
-h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
-h2 { font-size: 1.25rem; font-weight: 600; color: var(--text-main); }
-h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
+h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
 
 /* =========================================
    RESPONSIVIDAD (Media Queries)
@@ -231,7 +252,7 @@ h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
   display: flex;
   justify-content: space-around;
   padding: 0.75rem;
-  box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.05);
+  box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.05);
   z-index: 50;
 }
 
@@ -262,7 +283,7 @@ h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
   position: fixed;
   inset: 0;
   z-index: 100;
-  background-color: rgba(0,0,0,0.5);
+  background-color: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(2px);
   display: flex;
   align-items: flex-end; /* Abajo en móvil */
@@ -283,13 +304,16 @@ h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
 }
 
 @keyframes slideUp {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 /* TABLET Y DESKTOP (min-width: 768px) */
 @media (min-width: 768px) {
-  
   /* Layout General */
   .container {
     max-width: 768px; /* Ancho cómodo para lectura */
@@ -346,8 +370,14 @@ h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
   }
 
   @keyframes fadeInScale {
-    from { opacity: 0; transform: scale(0.95); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 
   /* Grid System para Desktop */
@@ -366,10 +396,231 @@ h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
 
 /* Animaciones Generales */
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .animate-fade-in {
   animation: fadeIn 0.3s ease-out;
+}
+
+/* =========================================
+   ESTILO LOGIN: HIGH-TECH / DARK
+   ========================================= */
+
+.login-page {
+  background-color: #0f172a; /* Slate 900 */
+  background-image: radial-gradient(
+      at 0% 0%,
+      hsla(253, 16%, 7%, 1) 0,
+      transparent 50%
+    ),
+    radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
+    radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Outfit", "Inter", sans-serif; /* Preferencia por fuente moderna */
+  color: #f8fafc;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Grid de fondo decorativo */
+.login-bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.tech-card {
+  position: relative;
+  z-index: 10;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.5rem;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05), 0 0 20px rgba(79, 70, 229, 0.15); /* Glow sutil */
+  animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Borde gradiente animado opcional o estático para elegancia */
+.tech-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 1.5rem;
+  padding: 1px;
+  background: linear-gradient(
+    45deg,
+    transparent,
+    rgba(99, 102, 241, 0.3),
+    transparent
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.tech-title {
+  font-weight: 800;
+  font-size: 2rem;
+  text-align: center;
+  background: linear-gradient(to right, #fff, #94a3b8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.tech-subtitle {
+  text-align: center;
+  color: #64748b;
+  font-size: 0.95rem;
+  margin-bottom: 2rem;
+}
+
+/* Inputs High Tech */
+.tech-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #94a3b8;
+  margin-bottom: 0.5rem;
+  margin-left: 0.25rem;
+}
+
+.tech-input-wrapper {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+.tech-input {
+  width: 100%;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  color: #f1f5f9;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+.tech-input:focus {
+  outline: none;
+  background: rgba(30, 41, 59, 0.8);
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1),
+    0 0 15px rgba(99, 102, 241, 0.1);
+}
+
+.tech-input::placeholder {
+  color: #475569;
+}
+
+/* Botones */
+.tech-btn-primary {
+  width: 100%;
+  padding: 0.85rem;
+  background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+  color: white;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3),
+    0 0 15px rgba(79, 70, 229, 0.2);
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.tech-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4),
+    0 0 20px rgba(79, 70, 229, 0.4);
+}
+
+.tech-btn-google {
+  width: 100%;
+  padding: 0.85rem;
+  background: white;
+  color: #1e293b;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  transition: all 0.2s;
+}
+
+.tech-btn-google:hover {
+  background: #f8fafc;
+  transform: translateY(-1px);
+}
+
+.tech-link {
+  color: #818cf8;
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.tech-link:hover {
+  color: #a5b4fc;
+  text-decoration: underline;
+}
+
+/* Animación de carga */
+.loader-spin {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Indicadores de Seguridad */
+.tech-footer {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.tech-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }

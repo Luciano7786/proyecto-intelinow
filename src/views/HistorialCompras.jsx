@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { usarCompras } from '../context/ContextoCompras';
 import DetalleTicket from '../components/DetalleTicket';
+import ComparativaMensual from '../components/ComparativaMensual'; // Nuevo
 
 export default function HistorialCompras() {
   const { historialCompras } = usarCompras();
@@ -20,7 +21,10 @@ export default function HistorialCompras() {
 
   return (
     <div className="animate-fade-in">
-      <h2 style={{ marginBottom: '1.5rem', textAlign: 'center' }}>🧾 Tus Tickets</h2>
+      <h2 style={{ marginBottom: '1rem', textAlign: 'center' }}>🧾 Tus Tickets</h2>
+
+      {/* Gamificación: Gráfico Comparativo */}
+      <ComparativaMensual />
 
       {historialCompras.length === 0 ? (
         <div style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem' }}>
