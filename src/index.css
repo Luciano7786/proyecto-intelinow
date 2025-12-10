@@ -1,0 +1,375 @@
+/* =========================================
+   SISTEMA DE DISEÑO - INTELINOW
+   ========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* =========================
+     PALETA DE COLORES (LIGHT)
+     ========================= */
+  --primary: #4F46E5;       /* Indigo 600 */
+  --primary-dark: #4338CA;  /* Indigo 700 */
+  --primary-light: #EEF2FF; /* Indigo 50 */
+  
+  --secondary: #10B981;     /* Emerald 500 */
+  --accent: #F59E0B;        /* Amber 500 */
+  --danger: #EF4444;        /* Red 500 */
+
+  --bg-body: #F3F4F6;       /* Cool Gray 100 */
+  --bg-card: #FFFFFF;       /* White */
+  --bg-input: #F9FAFB;      /* Gray 50 */
+
+  --text-main: #111827;     /* Gray 900 */
+  --text-secondary: #4B5563;/* Gray 600 */
+  --text-muted: #9CA3AF;    /* Gray 400 */
+  --text-inverse: #FFFFFF;
+
+  --border-color: #E5E7EB;  /* Gray 200 */
+
+  /* Sombras Suaves */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+  --shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* Configuraciones */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+}
+
+/* =========================
+   PALETA DE COLORES (DARK)
+   ========================= */
+[data-theme='dark'] {
+  --primary: #6366F1;       /* Indigo 500 (más brillante para dark) */
+  --primary-dark: #818CF8;  /* Indigo 400 */
+  --primary-light: #1E1B4B; /* Indigo 950 */
+  
+  --bg-body: #111827;       /* Gray 900 */
+  --bg-card: #1F2937;       /* Gray 800 */
+  --bg-input: #374151;      /* Gray 700 */
+
+  --text-main: #F9FAFB;     /* Gray 50 */
+  --text-secondary: #D1D5DB;/* Gray 300 */
+  --text-muted: #9CA3AF;    /* Gray 400 */
+  
+  --border-color: #374151;  /* Gray 700 */
+
+  /* Ajuste de sombras para dark mode (más sutiles o glow) */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.2);
+  --shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+}
+
+/* Configuración General */
+:root {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================
+   RESET Y BASE
+   ========================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+}
+
+/* =========================================
+   LAYOUT Y CONTENEDORES
+   ========================================= */
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Contenedor principal que limita el ancho en pantallas grandes */
+.container {
+  width: 100%;
+  padding: 1rem;
+  margin: 0 auto;
+  flex: 1;
+}
+
+/* =========================================
+   COMPONENTES UI
+   ========================================= */
+
+/* Tarjetas */
+.card {
+  background-color: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-color);
+  transition: box-shadow 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  font-size: 0.95rem;
+  gap: 0.5rem;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: var(--text-inverse);
+  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-dark);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background-color: var(--bg-card); /* Ajustado para dark mode soporte */
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-body);
+  border-color: var(--text-muted);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* Inputs y Formularios */
+.input-group {
+  margin-bottom: 1rem;
+}
+
+.label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 0.35rem;
+  color: var(--text-secondary);
+}
+
+.input, .select {
+  width: 100%;
+  padding: 0.625rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-input);
+  font-size: 1rem;
+  color: var(--text-main);
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.3s ease, color 0.3s ease;
+}
+
+.input:focus, .select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); /* Ajustado color a var genérica si fuera posible, hardcodeado indigo light */
+  background-color: var(--bg-card);
+}
+
+/* Títulos */
+h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
+h2 { font-size: 1.25rem; font-weight: 600; color: var(--text-main); }
+h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
+
+/* =========================================
+   RESPONSIVIDAD (Media Queries)
+   ========================================= */
+
+/* Mobile First (Base)
+   - Navegación abajo
+   - Contenedor full width con padding
+   - Modal como bottom sheet
+*/
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: var(--bg-card);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-around;
+  padding: 0.75rem;
+  box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.05);
+  z-index: 50;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.75rem;
+  flex: 1;
+}
+
+.nav-btn.active {
+  color: var(--primary);
+}
+
+.nav-btn span:first-child {
+  font-size: 1.5rem;
+  margin-bottom: 0.1rem;
+}
+
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: rgba(0,0,0,0.5);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: flex-end; /* Abajo en móvil */
+  justify-content: center;
+  padding: 0;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 100%;
+  background: var(--bg-card);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: 1.5rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-modal);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* TABLET Y DESKTOP (min-width: 768px) */
+@media (min-width: 768px) {
+  
+  /* Layout General */
+  .container {
+    max-width: 768px; /* Ancho cómodo para lectura */
+    padding: 2rem;
+  }
+
+  /* Navegación pasa arriba */
+  .bottom-nav {
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    border-top: none;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.75rem 2rem;
+    justify-content: flex-end; /* A la derecha */
+    gap: 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nav-btn {
+    flex-direction: row;
+    font-size: 0.9rem;
+    flex: 0 0 auto;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-md);
+    transition: background-color 0.2s;
+  }
+
+  .nav-btn:hover {
+    background-color: var(--bg-body);
+  }
+
+  .nav-btn.active {
+    background-color: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .nav-btn span:first-child {
+    font-size: 1.1rem;
+    margin-right: 0.5rem;
+    margin-bottom: 0;
+  }
+
+  /* Modal centrado profesional */
+  .modal-overlay {
+    align-items: center; /* Centrado vertical */
+    padding: 1rem;
+  }
+
+  .modal-content {
+    max-width: 500px; /* Ancho limitado elegante */
+    border-radius: var(--radius-xl); /* Bordes redondeados completos */
+    animation: fadeInScale 0.2s ease-out;
+  }
+
+  @keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Grid System para Desktop */
+  .grid-responsive {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    max-width: 1024px;
+  }
+}
+
+/* Animaciones Generales */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}

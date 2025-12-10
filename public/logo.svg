@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+    <defs>
+    <linearGradient id="bagGradient" x1="20" y1="20" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#6366f1" />
+        <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+    <filter id="glow">
+        <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+        <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+    </filter>
+    </defs>
+    
+    <rect width="100" height="100" rx="20" fill="#ffffff" />
+    
+    <g transform="translate(15, 15) scale(0.7)">
+        {/* Bolsa / Bag */}
+        <path 
+        d="M20 30 L30 80 Q32 90 50 90 Q68 90 70 80 L80 30 H20 Z" 
+        stroke="url(#bagGradient)" 
+        stroke-width="6" 
+        fill="none" 
+        stroke-linejoin="round"
+        />
+        
+        {/* Asa / Handle */}
+        <path 
+        d="M35 30 V20 Q35 10 50 10 Q65 10 65 20 V30" 
+        stroke="url(#bagGradient)" 
+        stroke-width="6" 
+        stroke-linecap="round"
+        fill="none" 
+        />
+        
+        {/* Circuito / Smart Element */}
+        <circle cx="50" cy="55" r="8" fill="#06b6d4" />
+        <path d="M50 55 L30 45" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" />
+        <path d="M50 55 L70 45" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" />
+    </g>
+</svg>
