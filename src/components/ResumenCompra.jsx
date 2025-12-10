@@ -3,10 +3,12 @@ import { usarCompras } from '../context/ContextoCompras';
 export default function ResumenCompra({ alCerrar }) {
   const { carrito, totalGasto, cerrarCompra, presupuesto } = usarCompras();
 
-  const confirmar = () => {
-    cerrarCompra();
-    alCerrar();
-    alert("¡Compra guardada en el historial! 🎉");
+  const confirmar = async () => {
+    const resultado = await cerrarCompra();
+    if (resultado) {
+      alCerrar();
+      alert("¡Compra guardada en el historial! 🎉");
+    }
   };
 
   const ahorro = presupuesto > 0 ? presupuesto - totalGasto : 0;

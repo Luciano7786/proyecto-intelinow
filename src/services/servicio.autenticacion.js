@@ -67,16 +67,12 @@ export const ServicioAutenticacion = {
 
   // Cerrar sesión
   cerrarSesion: async () => {
-    try {
       await signOut(auth);
       // LIMPIEZA SEGURA DE DATOS LOCALES
-      localStorage.removeItem("intelinow_necesidades");
-      localStorage.removeItem("intelinow_carrito");
-      localStorage.removeItem("intelinow_presupuesto");
+      window.localStorage.removeItem("intelinow_necesidades");
+      window.localStorage.removeItem("intelinow_carrito");
+      window.localStorage.removeItem("intelinow_presupuesto");
       // No borramos 'intelinow_theme' para mantener preferencia de UI
-    } catch (error) {
-      throw error;
-    }
   },
 
   // Observador de estado de sesión
@@ -96,6 +92,7 @@ const _manejarError = (error) => {
   if (error.code === 'auth/wrong-password') mensaje = "Credenciales incorrectas.";
   if (error.code === 'auth/user-not-found') mensaje = "Credenciales incorrectas.";
   if (error.code === 'auth/popup-closed-by-user') mensaje = "Inicio de sesión cancelado por el usuario.";
+  if (error.code === 'auth/cancelled-popup-request') mensaje = "Inicio de sesión cancelado por el usuario.";
   if (error.code === 'auth/operation-not-allowed') mensaje = "El proveedor (Google/Email) no está habilitado en Firebase Console.";
   if (error.code === 'auth/unauthorized-domain') mensaje = "Dominio no autorizado. Agrega este dominio en Firebase Console -> Authentication -> Settings.";
   

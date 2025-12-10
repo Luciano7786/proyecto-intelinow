@@ -7,8 +7,7 @@ import {
   arrayUnion, 
   arrayRemove,
   collection,
-  addDoc,
-  deleteDoc
+  addDoc
 } from 'firebase/firestore';
 
 const COLECCION_USUARIOS = 'users_profile'; 
@@ -71,10 +70,10 @@ export const ServicioGrupos = {
       });
 
       const usuarioRef = doc(db, COLECCION_USUARIOS, uid);
-      await updateDoc(usuarioRef, {
+      await setDoc(usuarioRef, {
         grupos: arrayUnion(idGrupo),
         grupoActual: idGrupo 
-      });
+      }, { merge: true });
 
       return true;
     } catch (error) {
@@ -111,11 +110,21 @@ export const ServicioGrupos = {
         
         if (listaIds.length === 0) return [];
 
-        const promesas = listaIds.map(id => getDoc(doc(db, COLECCION_GRUPOS, id)));
+        // Usamos map con catch individual para que un error de permisos en un grupo 
+        // no falle toda la carga (Promise.all fail-fast).
+        const promesas = listaIds.map(async (id) => {
+            try {
+                return await getDoc(doc(db, COLECCION_GRUPOS, id));
+            } catch (e) {
+                console.warn(`No se pudo cargar grupo ${id}`, e);
+                return null;
+            }
+        });
+
         const snapshots = await Promise.all(promesas);
 
         return snapshots
-            .filter(snap => snap.exists())
+            .filter(snap => snap && snap.exists())
             .map(snap => ({ id: snap.id, ...snap.data() }));
 
     } catch (error) {
@@ -135,10 +144,10 @@ export const ServicioGrupos = {
         });
 
         const usuarioRef = doc(db, COLECCION_USUARIOS, uid);
-        await updateDoc(usuarioRef, {
+        await setDoc(usuarioRef, {
             grupos: arrayUnion(grupoRef.id),
             grupoActual: grupoRef.id 
-        });
+        }, { merge: true });
 
         return grupoRef.id;
     } catch (error) {

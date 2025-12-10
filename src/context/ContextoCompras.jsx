@@ -62,11 +62,29 @@ export const ProveedorCompras = ({ children }) => {
   });
 
   const [carrito, setCarrito] = useState(() => {
-    const guardado = localStorage.getItem("intelinow_carrito");
-    return guardado ? JSON.parse(guardado) : [];
+    try {
+      const guardado = window.localStorage.getItem("intelinow_carrito");
+      return guardado ? JSON.parse(guardado) : [];
+    } catch { return []; }
   });
 
-  const [historialCompras, setHistorialCompras] = useState([]);
+  // AHORA PERSISTIMOS HISTORIAL TAMBIÉN
+  const [historialCompras, setHistorialCompras] = useState(() => {
+      try {
+          const guardado = window.localStorage.getItem("intelinow_historial");
+          return guardado ? JSON.parse(guardado) : [];
+      } catch { return []; }
+  });
+
+  // Persistir Historial
+  useEffect(() => {
+      window.localStorage.setItem("intelinow_historial", JSON.stringify(historialCompras));
+  }, [historialCompras]);
+
+  // Persistir Carrito
+  useEffect(() => {
+    window.localStorage.setItem("intelinow_carrito", JSON.stringify(carrito));
+  }, [carrito]);
 
   // 1. Detectar usuario y cargar Perfil + Lista de Grupos
   useEffect(() => {
@@ -87,10 +105,43 @@ export const ProveedorCompras = ({ children }) => {
                   const grupos = await ServicioGrupos.obtenerMisGrupos(usuarioActual.uid);
                   setMisGrupos(grupos);
 
-                  if (perfilDatos.grupoActual) {
-                      setGrupoActual(perfilDatos.grupoActual);
-                      await ServicioCompras.migrarDatosUsuarioAGrupo(usuarioActual.uid, perfilDatos.grupoActual);
+                  const grupoGuardadoValido = grupos.find(g => g.id === perfilDatos.grupoActual);
+
+                  let grupoSeleccionado = null;
+
+                  if (grupoGuardadoValido) {
+                      grupoSeleccionado = perfilDatos.grupoActual;
+                      // Intentar migración sin bloquear la app si falla por reglas legacy
+                      try {
+                          ServicioCompras.migrarDatosUsuarioAGrupo(usuarioActual.uid, perfilDatos.grupoActual).catch(e => console.warn("Migracion non-blocking:", e));
+                      } catch (e) {
+                          console.warn("Error iniciando migracion:", e);
+                      }
                   } else if (grupos.length > 0) {
+                      grupoSeleccionado = grupos[0].id;
+                      ServicioGrupos.cambiarGrupoActual(usuarioActual.uid, grupos[0].id).catch(console.error);
+                  } else {
+                      // Usuario sin grupos: Crear uno por defecto
+                      try {
+                          const nuevoId = await ServicioGrupos.crearGrupo(usuarioActual.uid, "Mi Lista Personal");
+                          grupoSeleccionado = nuevoId;
+                          setMisGrupos([{
+                            id: nuevoId, 
+                            nombre: "Mi Lista Personal", 
+                            creador: usuarioActual.uid, 
+                            miembros: [usuarioActual.uid],
+                            creadoEn: new Date().toISOString()
+                          }]);
+                      } catch (e) {
+                          console.error("Error creando grupo default:", e);
+                      }
+                  }
+
+                  // SETEO FINAL SEGURO
+                  if (grupoSeleccionado) {
+                      setGrupoActual(grupoSeleccionado);
+                  } else if (grupos.length > 0) {
+                      // Fallback final si la logica anterior fallo pero tenemos grupos
                       setGrupoActual(grupos[0].id);
                   }
               }
@@ -210,9 +261,42 @@ export const ProveedorCompras = ({ children }) => {
 
   const cerrarCompra = async () => {
      if (carrito.length === 0) return;
-     if (!grupoActual) {
-         alert("Error: No perteneces a un grupo.");
-         return;
+     
+     let grupoIdDestino = grupoActual;
+
+     // === AUTO-REPARACIÓN JUST-IN-TIME ===
+     // Si al momento de comprar no hay grupo (por error de carga), lo buscamos o creamos AHORA.
+     if (!grupoIdDestino && usuario) {
+         try {
+             console.log("Autoreparando grupo para compra...");
+             const grupos = await ServicioGrupos.obtenerMisGrupos(usuario.uid);
+             
+             if (grupos.length > 0) {
+                 grupoIdDestino = grupos[0].id;
+                 setGrupoActual(grupoIdDestino);
+                 setMisGrupos(grupos);
+                 ServicioGrupos.cambiarGrupoActual(usuario.uid, grupoIdDestino).catch(console.error);
+             } else {
+                 grupoIdDestino = await ServicioGrupos.crearGrupo(usuario.uid, "Mi Lista de Compras");
+                 setGrupoActual(grupoIdDestino);
+                 // Actualizamos lista localmente para reflejar el cambio
+                 setMisGrupos([{
+                    id: grupoIdDestino, 
+                    nombre: "Mi Lista de Compras", 
+                    creador: usuario.uid, 
+                    miembros: [usuario.uid]
+                 }]);
+             }
+         } catch (e) {
+             console.error("Falló la autoreparación en cerrarCompra:", e);
+         }
+     }
+
+     // === MODO PERMISIVO ===
+     // Si falla la asignación de grupo, permitimos la compra IGUAL (se guarda local/optimista)
+     // No bloqueamos al usuario nunca más.
+     if (!grupoIdDestino) {
+         console.warn("Compra realizada sin grupo asignado (Solo local)");
      }
      
      const nuevaCompra = {
@@ -221,21 +305,30 @@ export const ProveedorCompras = ({ children }) => {
        total: totalGasto
      };
 
-     const compraOptimista = { ...nuevaCompra, id: `temp-${Date.now()}` };
+     const compraOptimista = { ...nuevaCompra, id: `temp-${self.crypto.randomUUID()}` };
      setHistorialCompras(prev => [compraOptimista, ...prev]);
      setCarrito([]);
 
-     if (usuario) {
+     if (usuario && grupoIdDestino) {
         try {
-           await ServicioCompras.guardarCompra(grupoActual, nuevaCompra, usuario.uid);
-           const historialActualizado = await ServicioCompras.obtenerHistorial(grupoActual);
+           // Usamos el ID resuelto, no la variable de estado que podría no haberse actualizado aún
+           await ServicioCompras.guardarCompra(grupoIdDestino, nuevaCompra, usuario.uid);
+           
+           // Forzamos actualización de historial DESDE el grupo correcto
+           const historialActualizado = await ServicioCompras.obtenerHistorial(grupoIdDestino);
            setHistorialCompras(historialActualizado);
+           
+           // Si cambiamos de grupo "silenciosamente" (auto-reparación), avisamos al UI global
+           if (grupoIdDestino !== grupoActual) {
+               setGrupoActual(grupoIdDestino);
+               refrescarGrupos(); 
+           }
         } catch (error) {
             console.error("Error guardando compra en Firebase", error);
-            // Si es offline, firebase lo encola, asi que no necesariamente fallará si hay persistencia.
-            // Pero si falla por otra cosa, alertamos.
         }
      }
+     
+     // Siempre retornamos éxito al usuario
      return nuevaCompra;
   };
 
