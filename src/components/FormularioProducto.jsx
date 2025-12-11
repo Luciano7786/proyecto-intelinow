@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { usarCompras } from '../context/ContextoCompras';
 
 const CATEGORIAS = [
@@ -14,7 +14,7 @@ const PUNTAJES_CALIDAD = {
 };
 
 export default function FormularioProducto({ alGuardar, alCancelar }) {
-  const { obtenerProductosPrevios } = usarCompras();
+  const { obtenerProductosPrevios, stock } = usarCompras();
   const sugerencias = obtenerProductosPrevios(); // Array de strings
   
   const [datosFormulario, setDatosFormulario] = useState({
@@ -29,22 +29,21 @@ export default function FormularioProducto({ alGuardar, alCancelar }) {
     disponibleEnCasa: 0
   });
 
-  // Fórmula: (PuntajeCalidad / PrecioUnitario) * FACTOR
-  const calcularRelacion = () => {
-    if (!datosFormulario.precio || !datosFormulario.cantidad || parseFloat(datosFormulario.precio) === 0) return null;
-    
-    const precioUnitario = parseFloat(datosFormulario.precio) / parseFloat(datosFormulario.cantidad);
-    const calidadScore = PUNTAJES_CALIDAD[datosFormulario.calidad];
-    
-    const ratio = (calidadScore / precioUnitario) * 100;
-    
-    return {
-      ratio: ratio.toFixed(2),
-      unitario: precioUnitario.toFixed(2)
-    };
-  };
+  // Auto-completar stock si existe
+  useEffect(() => {
+      if (!datosFormulario.descripcion) return;
+      const term = datosFormulario.descripcion.toLowerCase().trim();
+      const itemStock = stock.find(s => s.nombreNormalizado === term);
+      
+      if (itemStock && itemStock.cantidad !== datosFormulario.disponibleEnCasa) {
+          setDatosFormulario(prev => ({ 
+              ...prev, 
+              disponibleEnCasa: itemStock.cantidad 
+          }));
+      }
+  }, [datosFormulario.descripcion, stock]);
 
-  const metricas = calcularRelacion();
+
 
   const manejarCambio = (e) => {
     const { name, value } = e.target;
@@ -54,12 +53,40 @@ export default function FormularioProducto({ alGuardar, alCancelar }) {
     }));
   };
 
+  const consultarStock = (e) => {
+    e.preventDefault();
+    if (!datosFormulario.descripcion) return;
+
+    const term = datosFormulario.descripcion.toLowerCase().trim();
+    const itemStock = stock.find(s => s.nombreNormalizado === term);
+    
+    if (itemStock) {
+        setDatosFormulario(prev => ({ 
+            ...prev, 
+            disponibleEnCasa: itemStock.cantidad 
+        }));
+        // Feedback visual sutil (opcional: podrías usar un toast, pero el cambio de valor es visible)
+        alert(`Stock encontrado: ${itemStock.cantidad} ${itemStock.unidad || ''}`);
+    } else {
+        alert('No se encontró stock registrado para este producto.');
+        setDatosFormulario(prev => ({ 
+            ...prev, 
+            disponibleEnCasa: 0 
+        }));
+    }
+  };
+
   const manejarEnvio = (e) => {
     e.preventDefault();
     if (!datosFormulario.descripcion || !datosFormulario.precio) {
       alert('Descripción y Precio son obligatorios');
       return;
     }
+    
+    // No actualizamos stock automáticamente al guardar en la lista/carrito
+    // Solo si el usuario lo hace explícitamente con el botón 📦❓
+    // actualizarStock(datosFormulario, datosFormulario.disponibleEnCasa, datosFormulario.unidad);
+
     alGuardar(datosFormulario);
   };
 
@@ -124,41 +151,11 @@ export default function FormularioProducto({ alGuardar, alCancelar }) {
             </div>
             <div className="input-group">
               <label className="label">Cantidad</label>
-              <div style={{ display: 'flex', gap: '0.25rem' }}>
-                <input type="number" name="cantidad" value={datosFormulario.cantidad} onChange={manejarCambio} className="input" style={{ width: '60%' }} />
-                <select name="unidad" value={datosFormulario.unidad} onChange={manejarCambio} className="select" style={{ width: '40%', padding: '0.5rem 0.25rem' }}>
-                   <option value="unidad">un.</option>
-                   <option value="kg">kg</option>
-                   <option value="litro">L</option>
-                </select>
-              </div>
+              <input type="number" name="cantidad" value={datosFormulario.cantidad} onChange={manejarCambio} className="input" style={{ width: '100%' }} step="0.001" min="0" />
             </div>
           </div>
 
-          <div className="card" style={{ backgroundColor: 'var(--bg-body)', padding: '0.75rem', marginBottom: '1rem', border: '1px solid var(--border-color)' }}>
-             {metricas ? (
-               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                   <span className="label" style={{ marginBottom: 0 }}>Precio Unitario:</span>
-                   <strong>${metricas.unitario} / {datosFormulario.unidad}</strong>
-                 </div>
-                 <div style={{ 
-                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                   marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed var(--border-color)'
-                 }}>
-                   <span className="label" style={{ marginBottom: 0, color: 'var(--primary)' }}>💎 Relación Calidad-Precio:</span>
-                   <strong style={{ fontSize: '1.2rem', color: 'var(--primary)' }}>{metricas.ratio}</strong>
-                 </div>
-                 <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                   (Más alto es mejor)
-                 </p>
-               </div>
-             ) : (
-               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-                 Ingresa precio y cantidad para ver el análisis.
-               </p>
-             )}
-          </div>
+          {/* Metrics Card Removed */}
 
           <div className="input-group">
             <label className="label">Prioridad</label>
@@ -177,19 +174,30 @@ export default function FormularioProducto({ alGuardar, alCancelar }) {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div className="input-group">
-              <label className="label">Calidad Percibida</label>
-              <select name="calidad" value={datosFormulario.calidad} onChange={manejarCambio} className="select">
-                <option value="buena">Buena</option>
-                <option value="regular">Regular</option>
-                <option value="excelente">Excelente</option>
-              </select>
-            </div>
-            <div className="input-group">
-              <label className="label">Disp. en Casa</label>
-              <input type="number" name="disponibleEnCasa" value={datosFormulario.disponibleEnCasa} onChange={manejarCambio} className="input" />
-            </div>
+          <div className="input-group">
+              <label className="label">Stock Actual</label>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <input 
+                    type="number" 
+                    name="disponibleEnCasa" 
+                    value={datosFormulario.disponibleEnCasa} 
+                    onChange={manejarCambio} 
+                    className="input" 
+                    step="0.001" 
+                    min="0" 
+                    placeholder="Opcional"
+                    style={{ flex: 1 }}
+                  />
+                  <button 
+                    type="button"
+                    onClick={consultarStock}
+                    className="btn btn-secondary"
+                    style={{ padding: '0 1rem', fontSize: '1.2rem' }}
+                    title="Consultar Stock Disponible"
+                  >
+                    📦❓
+                  </button>
+              </div>
           </div>
 
           <div style={{ marginTop: '1.5rem', display: 'flex', gap: '1rem' }}>

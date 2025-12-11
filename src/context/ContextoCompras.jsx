@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { ServicioCompras } from '../services/servicio.compras';
 import { ServicioGrupos } from '../services/servicio.grupos';
+import { ServicioStock } from '../services/servicio.stock';
+import { ServicioCarrito } from '../services/servicio.carrito'; // Nuevo
 import { auth } from '../services/firebase.config';
 import { onAuthStateChanged } from 'firebase/auth';
 
@@ -22,6 +24,7 @@ export const ProveedorCompras = ({ children }) => {
   const [grupoActual, setGrupoActual] = useState(null);
   const [infoGrupo, setInfoGrupo] = useState(null);
   const [misGrupos, setMisGrupos] = useState([]); 
+  const [stock, setStock] = useState([]); // Nuevo estado para Stock 
 
   // Estado para el presupuesto
   const [presupuesto, setPresupuesto] = useState(() => {
@@ -61,12 +64,7 @@ export const ProveedorCompras = ({ children }) => {
     return guardado ? JSON.parse(guardado) : [];
   });
 
-  const [carrito, setCarrito] = useState(() => {
-    try {
-      const guardado = window.localStorage.getItem("intelinow_carrito");
-      return guardado ? JSON.parse(guardado) : [];
-    } catch { return []; }
-  });
+  const [carrito, setCarrito] = useState([]);
 
   // AHORA PERSISTIMOS HISTORIAL TAMBIÉN
   const [historialCompras, setHistorialCompras] = useState(() => {
@@ -155,6 +153,7 @@ export const ProveedorCompras = ({ children }) => {
           setListaNecesidades([]);
           setHistorialCompras([]);
           setPerfil(null);
+          setCarrito([]); // Limpiar carrito al salir
       }
     });
     return () => desuscribir();
@@ -179,6 +178,7 @@ export const ProveedorCompras = ({ children }) => {
 
     iniciarSuscripcion();
 
+    // 3. Suscribirse a cambios en tiempo real Needs
     const desuscribirNecesidades = ServicioCompras.suscribirseNecesidades(grupoActual, (nuevasNecesidades) => {
         if (!cancelado) {
             setListaNecesidades(nuevasNecesidades);
@@ -186,15 +186,29 @@ export const ProveedorCompras = ({ children }) => {
         }
     });
 
+    const desuscribirStock = ServicioStock.suscribirseStock(grupoActual, (nuevoStock) => {
+        if (!cancelado) {
+            setStock(nuevoStock);
+        }
+    });
+
+    // --- NUEVO: SUSCRIPCIÓN CARRITO COMPARTIDO ---
+    const desuscribirCarrito = ServicioCarrito.suscribirseCarrito(grupoActual, (nuevosItems) => {
+        if (!cancelado) {
+            setCarrito(nuevosItems);
+            // Ya no guardamos en localStorage, es cloud-first
+        }
+    });
+
     return () => {
         cancelado = true;
         desuscribirNecesidades();
+        desuscribirStock();
+        desuscribirCarrito();
     };
   }, [usuario, grupoActual]);
 
-  useEffect(() => {
-    localStorage.setItem("intelinow_carrito", JSON.stringify(carrito));
-  }, [carrito]); 
+  // (Removed useEffect for localStorage carrito persistence)
 
   const totalGasto = carrito.reduce(
     (acc, item) =>
@@ -206,8 +220,8 @@ export const ProveedorCompras = ({ children }) => {
   useEffect(() => {
       if (perfil?.preferencias?.alertaGasto && perfil?.preferencias?.activarAlerta) {
           const limite = parseFloat(perfil.preferencias.alertaGasto);
-          if (totalGasto > limite) {
-              // Podríamos usar un toast, por ahora solo console o alerta en agregar
+          if (totalGasto > limite && totalGasto > 0) {
+               // Ya se maneja visualmente o en toast
           }
       }
   }, [totalGasto, perfil]);
@@ -216,6 +230,18 @@ export const ProveedorCompras = ({ children }) => {
   // Acciones Firebase
   const agregarNecesidad = async (item) => {
     if (!grupoActual) return;
+    
+    // VALIDACIÓN ANTI-DUPLICADOS GLOBAL
+    // Verificamos si ya existe en la lista actual (case-insensitive)
+    const existe = listaNecesidades.some(nec => 
+        nec.texto.toLowerCase().trim() === item.toLowerCase().trim()
+    );
+
+    if (existe) {
+        alert("¡Este producto ya está en tu lista!");
+        return; // Salir sin agregar
+    }
+
     try {
       await ServicioCompras.agregarNecesidad(grupoActual, item, usuario.uid);
     } catch (error) {
@@ -230,32 +256,42 @@ export const ProveedorCompras = ({ children }) => {
     } catch (e) { console.error(e); }
   };
 
+  const actualizarNecesidad = async (id, cantidad) => {
+      // Optimista
+      setListaNecesidades(prev => prev.map(i => i.id === id ? { ...i, cantidad } : i));
+      try {
+          await ServicioCompras.actualizarNecesidad(id, { cantidad });
+      } catch (e) { console.error(e); }
+  };
+
   const agregarProductoAlCarrito = (producto) => {
-    setCarrito((prev) => {
-       const nuevoCarrito = [
-        ...prev,
-        { ...producto, id: crypto.randomUUID(), fecha: new Date().toISOString() },
-       ];
-       
-       // Verificar Alerta
-       if (perfil?.preferencias?.activarAlerta) {
-           const nuevoTotal = nuevoCarrito.reduce((acc, item) => acc + (parseFloat(item.precio) * (item.cantidad || 1)), 0);
-           const limite = parseFloat(perfil.preferencias.alertaGasto);
-           if (nuevoTotal > limite) {
-               alert(`⚠️ ALERTA DE GASTO: Has superado tu límite de $${limite}`);
-           }
-       }
-       return nuevoCarrito;
+    if (!grupoActual) return;
+    
+    // Verificar Alerta (Cálculo optimista)
+    if (perfil?.preferencias?.activarAlerta) {
+        const costoProducto = parseFloat(producto.precio) * (producto.cantidad || 1);
+        const nuevoTotal = totalGasto + costoProducto;
+        const limite = parseFloat(perfil.preferencias.alertaGasto);
+        if (nuevoTotal > limite) {
+            alert(`⚠️ ALERTA DE GASTO: Superarás tu límite de $${limite}`);
+        }
+    }
+
+    ServicioCarrito.agregarProducto(grupoActual, {
+        ...producto,
+        fecha: new Date().toISOString()
     });
   };
 
   const eliminarDelCarrito = (id) => {
-    setCarrito((prev) => prev.filter((item) => item.id !== id));
+    if (!grupoActual) return;
+    ServicioCarrito.eliminarProducto(grupoActual, id);
   };
 
   const limpiarCarrito = () => {
-    if (confirm("¿Estás seguro de vaciar el carrito actual?")) {
-      setCarrito([]);
+    if (!grupoActual) return;
+    if (confirm("¿Estás seguro de vaciar el carrito para TODOS?")) {
+      ServicioCarrito.vaciarCarrito(grupoActual);
     }
   };
 
@@ -310,13 +346,33 @@ export const ProveedorCompras = ({ children }) => {
      setCarrito([]);
 
      if (usuario && grupoIdDestino) {
-        try {
+     try {
            // Usamos el ID resuelto, no la variable de estado que podría no haberse actualizado aún
            await ServicioCompras.guardarCompra(grupoIdDestino, nuevaCompra, usuario.uid);
            
-           // Forzamos actualización de historial DESDE el grupo correcto
-           const historialActualizado = await ServicioCompras.obtenerHistorial(grupoIdDestino);
-           setHistorialCompras(historialActualizado);
+           // ACTUALIZACIÓN DE STOCK
+           // Incrementamos stock para cada producto comprado
+           carrito.forEach(producto => {
+               // Enviar la cantidad comprada para sumar al stock
+               const cantidadComprada = parseFloat(producto.cantidad || 1);
+               ServicioStock.incrementarStock(grupoIdDestino, producto, cantidadComprada);
+           });
+
+            // 2. LIMPIEZA DE LISTA DE NECESIDADES ("Lista de Compras")
+            // Al finalizar compra, el usuario espera una "Lista Limpia"
+            // Vaciamos toda la lista de necesidades del grupo
+            await ServicioCompras.vaciarNecesidades(grupoIdDestino);
+            
+            // PEQUEÑO DELAY para asegurar propagación antes del próximo refresco
+            await new Promise(r => setTimeout(r, 500));
+            setListaNecesidades([]); // Actualizamos estado local inmediatamente
+
+            // 3. VACIAR CARRITO COMPARTIDO (Para todos)
+            await ServicioCarrito.vaciarCarrito(grupoIdDestino);
+
+            // 4. ACTUALIZAR HISTORIAL
+            const historialActualizado = await ServicioCompras.obtenerHistorial(grupoIdDestino);
+            setHistorialCompras(historialActualizado);
            
            // Si cambiamos de grupo "silenciosamente" (auto-reparación), avisamos al UI global
            if (grupoIdDestino !== grupoActual) {
@@ -434,6 +490,15 @@ export const ProveedorCompras = ({ children }) => {
       }
   };
 
+  const actualizarStock = async (producto, cantidad, unidad) => {
+      if (!grupoActual) return;
+      try {
+          await ServicioStock.actualizarStock(grupoActual, producto, cantidad, unidad);
+      } catch (e) {
+          console.error(e);
+      }
+  };
+
   const obtenerProductosPrevios = () => {
     const nombres = new Set();
     historialCompras.forEach(compra => {
@@ -453,6 +518,7 @@ export const ProveedorCompras = ({ children }) => {
       carrito,
       agregarNecesidad,
       eliminarNecesidad,
+      actualizarNecesidad,
       agregarProducto: agregarProductoAlCarrito,
       eliminarProducto: eliminarDelCarrito,
       limpiarCarrito,
@@ -469,6 +535,8 @@ export const ProveedorCompras = ({ children }) => {
       grupoActual, 
       infoGrupo,
       misGrupos, 
+      stock, 
+      actualizarStock,
       unirseAGrupo,
       crearNuevoGrupo, 
       cambiarDeGrupo,

@@ -265,12 +265,36 @@ export default function PerfilUsuario({ cerrar }) {
                         border: '1px solid var(--primary)',
                         fontSize: '1rem', cursor: 'pointer', width: '100%',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
-                        opacity: (enviandoReset || !usuario?.email) ? 0.7 : 1,
                         transition: 'all 0.2s ease'
                     }}
                 >
                     {enviandoReset ? 'Enviando...' : '📧 Enviar correo para cambiar contraseña'}
                 </button>
+            </div>
+
+            <hr style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '0.5rem 0' }} />
+
+            {/* --- SECCIÓN: MANTENIMIENTO --- */}
+            <div style={{ marginBottom: '1rem' }}>
+                <h3 style={{ marginBottom: '0.5rem', color: 'var(--text-main)' }}>Mantenimiento</h3>
+                <button 
+                    type="button" 
+                    onClick={() => window.location.reload(true)}
+                    className="btn"
+                    style={{
+                        padding: '0.75rem 1.25rem', borderRadius: '0.5rem',
+                        backgroundColor: 'var(--bg-card)', color: 'var(--text-main)',
+                        border: '1px solid var(--border-color)',
+                        fontSize: '1rem', cursor: 'pointer', width: '100%',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
+                        transition: 'all 0.2s ease'
+                    }}
+                >
+                    🔄 Actualizar Aplicación
+                </button>
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.5rem', textAlign: 'center' }}>
+                     Si no ves los últimos cambios, usa este botón.
+                </p>
             </div>
             
 

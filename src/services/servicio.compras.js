@@ -8,7 +8,8 @@ import {
   deleteDoc, 
   doc,
   onSnapshot,
-  writeBatch
+  writeBatch,
+  updateDoc
 } from 'firebase/firestore';
 
 const COLECCION_NECESIDADES = 'necesidades';
@@ -54,13 +55,25 @@ export const ServicioCompras = {
         groupId: idGrupo,     
         createdBy: idUsuarioCreador,
         texto,
+        cantidad: 1, // Default
         completado: false,
         createdAt: new Date().toISOString()
       });
-      return { id: docRef.id, texto, groupId: idGrupo, completado: false };
+      return { id: docRef.id, texto, groupId: idGrupo, completado: false, cantidad: 1 };
     } catch (error) {
       console.error("Error al agregar necesidad:", error);
       throw error;
+    }
+  },
+
+  // Actualizar necesidad (cantidad u otros campos)
+  actualizarNecesidad: async (id, datos) => {
+    try {
+        const docRef = doc(db, COLECCION_NECESIDADES, id);
+        await updateDoc(docRef, datos);
+    } catch (error) {
+        console.error("Error actualizando necesidad:", error);
+        throw error;
     }
   },
 
@@ -71,6 +84,27 @@ export const ServicioCompras = {
     } catch (error) {
       console.error("Error al eliminar necesidad:", error);
       throw error;
+    }
+  },
+
+  // Vaciar lista de necesidades de un grupo
+  vaciarNecesidades: async (idGrupo) => {
+    if (!idGrupo) return;
+    try {
+        const q = query(collection(db, COLECCION_NECESIDADES), where("groupId", "==", idGrupo));
+        const snapshot = await getDocs(q);
+        
+        if (snapshot.empty) return; // Nada que borrar
+
+        const batch = writeBatch(db);
+        snapshot.docs.forEach((doc) => {
+            batch.delete(doc.ref);
+        });
+
+        await batch.commit();
+    } catch (error) {
+        console.error("Error al vaciar necesidades:", error);
+        throw error;
     }
   },
 

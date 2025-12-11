@@ -4,6 +4,7 @@ import { ServicioAutenticacion } from './services/servicio.autenticacion';
 import ListaNecesidades from './views/ListaNecesidades';
 import ModoSupermercado from './views/ModoSupermercado';
 import HistorialCompras from './views/HistorialCompras';
+import VistaStock from './views/VistaStock';
 import GestionGrupos from './components/GestionGrupos'; 
 import PerfilUsuario from './components/PerfilUsuario'; 
 
@@ -243,6 +244,7 @@ function ContenidoApp() {
         </header>
 
         <main className="container" style={{ paddingBottom: '100px' }}>
+          {vistaActual === 'stock' && <VistaStock />}
           {vistaActual === 'necesidades' && <ListaNecesidades cambiarVista={() => setVistaActual('supermercado')} />}
           {vistaActual === 'supermercado' && <ModoSupermercado />}
           {vistaActual === 'historial' && <HistorialCompras />}
@@ -258,6 +260,12 @@ function ContenidoApp() {
 
         {/* Navegación */}
         <nav className="bottom-nav">
+          <BotonNav 
+            activo={vistaActual === 'stock'} 
+            alHacerClick={() => setVistaActual('stock')}
+            icono="📦"
+            etiqueta="Stock"
+          />
           <BotonNav 
             activo={vistaActual === 'necesidades'} 
             alHacerClick={() => setVistaActual('necesidades')}
