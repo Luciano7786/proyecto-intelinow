@@ -1,7 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
+import './styles/sistema-diseno.css';
+import './styles/componentes.css';
+import './styles/utilidades.css';
 import App from './App.jsx'
+import ManejadorErrores from './components/ManejadorErrores';
 
 // SEGURIDAD: Silenciar logs en producción para no dar pistas
 if (import.meta.env.PROD) {
@@ -12,6 +15,8 @@ if (import.meta.env.PROD) {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <ManejadorErrores>
+      <App />
+    </ManejadorErrores>
   </StrictMode>,
 )

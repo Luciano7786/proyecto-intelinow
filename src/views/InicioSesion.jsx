@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ServicioAutenticacion } from '../services/servicio.autenticacion';
+import { validarEmail, validarPasswordFuerte } from '../utils/validadores';
 import Logo from '../components/Logo';
 
 export default function InicioSesion() {
@@ -27,9 +28,7 @@ export default function InicioSesion() {
       }
   }, [bloqueadoHasta]);
 
-  const validarEmail = (email) => {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  };
+
 
   const manejarEnvio = async (e) => {
     e.preventDefault();
@@ -62,8 +61,7 @@ export default function InicioSesion() {
 
     // CAPA 1: Contraseña Militar (Solo en Registro)
     if (modoRegistro) {
-        const regexFuerte = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
-        if (!regexFuerte.test(password)) {
+        if (!validarPasswordFuerte(password)) {
              setError("La contraseña es débil. Requiere: 8+ caracteres, 1 Mayúscula, 1 Minúscula, 1 Número y 1 Símbolo.");
              return;
         }

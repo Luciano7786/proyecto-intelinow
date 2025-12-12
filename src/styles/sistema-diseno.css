@@ -1,0 +1,121 @@
+/* =========================================
+   SISTEMA DE DISEÑO - INTELINOW PREMIUM
+   ========================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap");
+
+:root {
+  /* =========================
+     PALETA DE COLORES (LIGHT)
+     ========================= */
+  --primary: #4f46e5; /* Indigo 600 */
+  --primary-dark: #4338ca; /* Indigo 700 */
+  --primary-light: #eef2ff; /* Indigo 50 */
+  --primary-glow: rgba(79, 70, 229, 0.4);
+
+  --secondary: #10b981; /* Emerald 500 */
+  --accent: #f59e0b; /* Amber 500 */
+  --danger: #ef4444; /* Red 500 */
+
+  --bg-body: #f8fafc; /* Slate 50 */
+  --bg-card: #ffffff; /* White */
+  --bg-glass: rgba(255, 255, 255, 0.85); /* Para efectos glass */
+  --bg-input: #f1f5f9; /* Slate 100 */
+
+  --text-main: #0f172a; /* Slate 900 */
+  --text-secondary: #475569; /* Slate 600 */
+  --text-muted: #94a3b8; /* Slate 400 */
+  --text-inverse: #ffffff;
+
+  --border-color: #e2e8f0; /* Slate 200 */
+
+  /* Sombras "Glow" Premium */
+  --shadow-sm: 0 2px 4px rgba(148, 163, 184, 0.1);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(79, 70, 229, 0.1), 0 4px 6px -4px rgba(79, 70, 229, 0.05);
+  --shadow-modal: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+
+  /* Configuraciones */
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --font-heading: "Outfit", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  
+  line-height: 1.6;
+}
+
+/* =========================
+   PALETA DE COLORES (DARK)
+   ========================= */
+[data-theme="dark"] {
+  --primary: #818cf8; /* Indigo 400 */
+  --primary-dark: #6366f1; /* Indigo 500 */
+  --primary-light: #1e1b4b; /* Indigo 950 */
+  --primary-glow: rgba(129, 140, 248, 0.4);
+
+  --bg-body: #0f172a; /* Slate 900 */
+  --bg-card: #1e293b; /* Slate 800 */
+  --bg-glass: rgba(30, 41, 59, 0.85);
+  --bg-input: #334155; /* Slate 700 */
+
+  --text-main: #f8fafc; /* Slate 50 */
+  --text-secondary: #cbd5e1; /* Slate 300 */
+  --text-muted: #64748b; /* Slate 500 */
+
+  --border-color: #334155; /* Slate 700 */
+
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 0 20px rgba(99, 102, 241, 0.2); 
+  --shadow-modal: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* Configuración General */
+:root {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================
+   RESET Y BASE
+   ========================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  transition: background-color 0.4s ease, color 0.4s ease;
+  /* Patrón de fondo sutil opcional */
+  background-image: radial-gradient(at top right, var(--primary-light) 0%, transparent 40%);
+  background-attachment: fixed;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+}
+
+/* Títulos */
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--text-main);
+    letter-spacing: -0.025em;
+}
+
+h1 { font-size: 1.75rem; font-weight: 800; }
+h2 { font-size: 1.4rem; font-weight: 700; }
+h3 { font-size: 1.2rem; font-weight: 600; }

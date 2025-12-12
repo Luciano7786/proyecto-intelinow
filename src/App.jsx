@@ -249,11 +249,15 @@ function ContenidoApp() {
   );
 }
 
+import { ProveedorNotificaciones } from './context/ProveedorNotificaciones';
+
 function App() {
   return (
-    <ProveedorCompras>
-      <ContenidoApp />
-    </ProveedorCompras>
+    <ProveedorNotificaciones>
+      <ProveedorCompras>
+        <ContenidoApp />
+      </ProveedorCompras>
+    </ProveedorNotificaciones>
   );
 }
 

@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { usarCompras } from '../context/ContextoCompras';
-
-const CATEGORIAS = [
-  'Almacén', 'Frescos', 'Bebidas', 'Limpieza', 
-  'Perfumería', 'Carne', 'Verdulería', 'Panadería', 'Otros'
-];
-
-// Ponderación de Calidad para la fórmula
-const PUNTAJES_CALIDAD = {
-  'excelente': 3,
-  'buena': 2,
-  'regular': 1
-};
+import { CATEGORIAS, PRIORIDADES } from '../utils/constantes';
 
 export default function FormularioProducto({ alGuardar, alCancelar }) {
   const { obtenerProductosPrevios, stock } = usarCompras();
@@ -159,7 +148,7 @@ export default function FormularioProducto({ alGuardar, alCancelar }) {
           <div className="input-group">
             <label className="label">Prioridad</label>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
-              {['urgente', 'pronto', 'no urgente'].map(p => (
+              {PRIORIDADES.map(p => (
                 <button
                   key={p}
                   type="button"

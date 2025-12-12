@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { usarCompras } from '../context/ContextoCompras';
+import TarjetaNecesidad from '../components/TarjetaNecesidad';
 
 export default function ListaNecesidades({ cambiarVista }) {
   // Estado para el Modal de Stock
@@ -16,8 +17,6 @@ export default function ListaNecesidades({ cambiarVista }) {
     agregarNecesidad(nuevoElemento);
     setNuevoElemento('');
   };
-
-
 
   const abrirModalStock = (item) => {
       console.log("Abriendo Edit:", item);
@@ -98,54 +97,14 @@ export default function ListaNecesidades({ cambiarVista }) {
             <p style={{ fontSize: '0.9rem' }}>¡Agrega lo que te falta en casa!</p>
           </div>
         ) : (
-          listaNecesidades.map((item) => {
-            return (
-            <div key={item.id} className="card" style={{ 
-              display: 'flex', 
-              justifyContent: 'space-between', 
-              alignItems: 'center',
-              marginBottom: 0
-            }}>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontWeight: 500 }}>{item.texto}</span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                       Necesidad: <strong>{item.cantidad || 1}</strong>
-                  </span>
-              </div>
-              
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button 
-                    type="button"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        console.log("Click en boton cantidad", item);
-                        abrirModalStock(item);
-                    }}
-                    className="btn"
-                    style={{ 
-                        background: 'var(--bg-body)', 
-                        padding: '0.5rem 0.8rem', /* Más grande */
-                        border: '1px solid var(--border-color)',
-                        cursor: 'pointer',
-                        zIndex: 10,
-                        position: 'relative'
-                    }}
-                    title="Editar Cantidad"
-                  >
-                    🔢
-                  </button>
-                  <button 
-                    onClick={() => eliminarNecesidad(item.id)}
-                    className="btn"
-                    style={{ color: '#EF4444', padding: '0.25rem 0.5rem' }}
-                    aria-label="Eliminar"
-                  >
-                    🗑️
-                  </button>
-              </div>
-            </div>
-            );
-          })
+          listaNecesidades.map((item) => (
+            <TarjetaNecesidad 
+                key={item.id} 
+                item={item}
+                onEditarCantidad={abrirModalStock}
+                onEliminar={eliminarNecesidad}
+            />
+          ))
         )}
       </div>
 

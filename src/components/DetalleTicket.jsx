@@ -1,16 +1,11 @@
 
 
-export default function DetalleTicket({ compra, alCerrar }) {
-  const formatoMoneda = new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    minimumFractionDigits: 0
-  });
+import { formatearMoneda, formatearFecha } from '../utils/formateadores';
 
-  const fecha = new Date(compra.fecha).toLocaleDateString('es-AR', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-    hour: '2-digit', minute: '2-digit'
-  });
+export default function DetalleTicket({ compra, alCerrar }) {
+
+
+  const fechaFormatted = formatearFecha(compra.fecha);
 
   return (
     <div style={{
@@ -45,7 +40,7 @@ export default function DetalleTicket({ compra, alCerrar }) {
         <div style={{ padding: '2rem', textAlign: 'center', borderBottom: '1px dashed #ccc' }}>
           <h2 style={{ margin: 0, fontSize: '1.5rem', textTransform: 'uppercase' }}>InteliNow</h2>
           <p style={{ margin: '0.5rem 0 0', fontSize: '0.8rem', color: '#666' }}>Comprobante de Compra</p>
-          <p style={{ margin: '0.5rem 0 0', fontSize: '0.8rem', color: '#666' }}>{fecha}</p>
+          <p style={{ margin: '0.5rem 0 0', fontSize: '0.8rem', color: '#666' }}>{fechaFormatted}</p>
         </div>
 
         <div style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -53,7 +48,7 @@ export default function DetalleTicket({ compra, alCerrar }) {
             <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
               <span style={{ flex: 1 }}>{item.cantidad} x {item.descripcion}</span>
               <span style={{ fontWeight: 600 }}>
-                {formatoMoneda.format(parseFloat(item.precio) * parseFloat(item.cantidad))}
+                {formatearMoneda(parseFloat(item.precio) * parseFloat(item.cantidad))}
               </span>
             </div>
           ))}
@@ -62,7 +57,7 @@ export default function DetalleTicket({ compra, alCerrar }) {
         <div style={{ padding: '2rem', borderTop: '1px dashed #ccc', marginTop: 'auto' }}>
            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.2rem', fontWeight: 700 }}>
              <span>TOTAL</span>
-             <span>{formatoMoneda.format(compra.total)}</span>
+             <span>{formatearMoneda(compra.total)}</span>
            </div>
            <div style={{ textAlign: 'center', marginTop: '2rem' }}>
              <p style={{ fontSize: '0.8rem', color: '#666', fontStyle: 'italic' }}>¡Gracias por usar InteliNow!</p>
