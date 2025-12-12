@@ -2,7 +2,7 @@ import { formatearMoneda } from '../utils/formateadores';
 
 import PropTypes from 'prop-types';
 
-export default function TarjetaProducto({ item, onEliminar }) {
+export default function TarjetaProducto({ item, onEliminar, onEditar }) {
   const precioFinal = parseFloat(item.precio) * parseFloat(item.cantidad);
 
   return (
@@ -25,13 +25,22 @@ export default function TarjetaProducto({ item, onEliminar }) {
       {/* Footer Info */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
         <span>{item.cantidad} {item.unidad} x ${item.precio}</span>
-        <button 
-          onClick={() => onEliminar(item.id)}
-          style={{ background: 'none', border: 'none', color: '#EF4444', cursor: 'pointer', padding: '0.25rem' }}
-          aria-label="Eliminar producto"
-        >
-          Eliminar
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+           <button 
+            onClick={() => onEditar(item)}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.1rem' }}
+            aria-label="Editar producto"
+          >
+            ✏️
+          </button>
+          <button 
+            onClick={() => onEliminar(item.id)}
+            style={{ background: 'none', border: 'none', color: '#EF4444', cursor: 'pointer', padding: '0.25rem' }}
+            aria-label="Eliminar producto"
+          >
+            Eliminar
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -47,4 +56,5 @@ TarjetaProducto.propTypes = {
     precio: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
   }).isRequired,
   onEliminar: PropTypes.func.isRequired,
+  onEditar: PropTypes.func.isRequired,
 };

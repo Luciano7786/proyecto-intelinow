@@ -16,7 +16,16 @@ const TIEMPO_LIMITE = 15 * 60 * 1000; // 15 Minutos
 function ContenidoApp() {
   const [usuario, setUsuario] = useState(null);
   const [cargandoUsuario, setCargandoUsuario] = useState(true);
-  const [vistaActual, setVistaActual] = useState('necesidades');
+  
+  // Persistencia de Vista (UX)
+  const [vistaActual, setVistaActual] = useState(() => {
+     return localStorage.getItem('INTELINOW_VISTA') || 'necesidades';
+  });
+
+  useEffect(() => {
+     localStorage.setItem('INTELINOW_VISTA', vistaActual);
+  }, [vistaActual]);
+
   
   const [mostrarModalGrupos, setMostrarModalGrupos] = useState(false);
   const [mostrarPerfil, setMostrarPerfil] = useState(false); 
@@ -71,7 +80,28 @@ function ContenidoApp() {
   };
 
   if (cargandoUsuario) {
-    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>Cargando InteliNow...</div>;
+    return (
+      <div style={{ 
+        display: 'flex', 
+        flexDirection: 'column',
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        height: '100vh', 
+        backgroundColor: 'var(--bg-main)',
+        gap: '1rem'
+      }}>
+         <div className="animate-pulse">
+            <Logo size="large" />
+         </div>
+         <p style={{ 
+            color: 'var(--text-secondary)', 
+            fontWeight: 500,
+            animation: 'fadeIn 0.5s ease-in'
+         }}>
+            Cargando tu experiencia...
+         </p>
+      </div>
+    );
   }
 
   if (!usuario) {

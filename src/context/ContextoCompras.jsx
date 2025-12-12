@@ -53,16 +53,7 @@ export const ProveedorCompras = ({ children }) => {
     0
   );
 
-  // Alerta de Gasto
-  useEffect(() => {
-      if (perfil?.preferencias?.alertaGasto && perfil?.preferencias?.activarAlerta) {
-          const limite = parseFloat(perfil.preferencias.alertaGasto);
-          // TODO: Implementar notificación visual si supera el límite
-          if (totalGasto > limite) {
-              // console.warn("Límite superado");
-          }
-      }
-  }, [totalGasto, perfil]);
+
 
   // === ACCIONES DE COMPRA Y NEGOCIO ===
 
@@ -101,14 +92,7 @@ export const ProveedorCompras = ({ children }) => {
   const agregarProductoAlCarrito = (producto) => {
     if (!grupoActual) return;
     
-    if (perfil?.preferencias?.activarAlerta) {
-        const costoProducto = parseFloat(producto.precio) * (producto.cantidad || 1);
-        const nuevoTotal = totalGasto + costoProducto;
-        const limite = parseFloat(perfil.preferencias.alertaGasto);
-        if (nuevoTotal > limite) {
-           // toast o alert
-        }
-    }
+
 
     ServicioCarrito.agregarProducto(grupoActual, {
         ...producto,

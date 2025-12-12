@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { usarCompras } from '../context/ContextoCompras';
 import { CATEGORIAS, PRIORIDADES } from '../utils/constantes';
 
-export default function FormularioProducto({ alGuardar, alCancelar }) {
+export default function FormularioProducto({ alGuardar, alCancelar, valoresIniciales }) {
   const { obtenerProductosPrevios, stock } = usarCompras();
   const sugerencias = obtenerProductosPrevios(); // Array de strings
   
-  const [datosFormulario, setDatosFormulario] = useState({
+  const [datosFormulario, setDatosFormulario] = useState(valoresIniciales || {
     descripcion: '',
     marca: '',
     precio: '',
@@ -82,7 +82,7 @@ export default function FormularioProducto({ alGuardar, alCancelar }) {
     <div className="modal-overlay animate-fade-in">
       <div className="modal-content">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-          <h3 style={{ fontSize: '1.25rem' }}>Nuevo Producto</h3>
+          <h3 style={{ fontSize: '1.25rem' }}>{valoresIniciales ? 'Editar Producto' : 'Nuevo Producto'}</h3>
           <button 
             onClick={alCancelar} 
             style={{ 

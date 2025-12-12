@@ -13,22 +13,27 @@ export default function PerfilUsuario({ cerrar }) {
   const [fotoURL, setFotoURL] = useState(''); // Base64 string
   const [previewURL, setPreviewURL] = useState('');
   
-  const [activarAlerta, setActivarAlerta] = useState(false);
-  const [alertaGasto, setAlertaGasto] = useState('');
+
   
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
   const [guardando, setGuardando] = useState(false);
   const [enviandoReset, setEnviandoReset] = useState(false);
   
+
+  
   const inputRef = useRef(null);
+
+  // Verificar si es usuario de Google
+  const esUsuarioGoogle = usuario?.providerData?.some(
+    (provider) => provider.providerId === 'google.com'
+  );
 
   useEffect(() => {
      if (perfil) {
          setNombre(perfil.nombre || '');
          setFotoURL(perfil.foto || '');
          setPreviewURL(perfil.foto || '');
-         setActivarAlerta(perfil.preferencias?.activarAlerta || false);
-         setAlertaGasto(perfil.preferencias?.alertaGasto || '');
+
      }
   }, [perfil]);
 
@@ -97,10 +102,6 @@ export default function PerfilUsuario({ cerrar }) {
           const datos = {
               nombre,
               foto: fotoURL, // Guardado directo del string
-              preferencias: {
-                  activarAlerta,
-                  alertaGasto: parseFloat(alertaGasto) || 0
-              }
           };
     
           const exito = await actualizarPerfil(datos);
@@ -226,51 +227,33 @@ export default function PerfilUsuario({ cerrar }) {
 
             <hr style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '0.5rem 0' }} />
 
-            {/* Sección Preferencias de Alerta */}
-            <div style={{ marginBottom: '1rem' }}>
-                <h3 style={{ marginBottom: '0.5rem', color: 'var(--text-main)' }}>Preferencias de Alerta</h3>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', marginBottom: '0.5rem', color: 'var(--text-main)', fontWeight: 'bold' }}>
-                    <input 
-                        type="checkbox" checked={activarAlerta}
-                        onChange={(e) => setActivarAlerta(e.target.checked)}
-                        style={{ width: '1.2rem', height: '1.2rem' }}
-                    />
-                    Activar Alerta de Gastos
-                </label>
-                {activarAlerta && (
-                    <input 
-                        type="number" value={alertaGasto}
-                        onChange={(e) => setAlertaGasto(e.target.value)}
-                        placeholder="Monto"
-                        style={{ width: '100%', padding: '0.75rem', borderRadius: '0.5rem', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-input)', color: 'var(--text-main)' }}
-                    />
-                )}
-            </div>
 
-            <hr style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '0.5rem 0' }} />
 
             {/* --- NUEVA SECCIÓN: SEGURIDAD --- */}
-            <div style={{ marginBottom: '1rem' }}>
-                <h3 style={{ marginBottom: '0.5rem', color: 'var(--text-main)' }}>Seguridad de la Cuenta</h3>
-                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
-                    Para proteger tu cuenta, los cambios de contraseña requieren verificación por correo electrónico.
-                </p>
-                <button 
-                    type="button" 
-                    onClick={manejarReestablecerPassword}
-                    disabled={enviandoReset || !usuario?.email}
-                    style={{
-                        padding: '0.75rem 1.25rem', borderRadius: '0.5rem',
-                        backgroundColor: 'var(--bg-input)', color: 'var(--primary)',
-                        border: '1px solid var(--primary)',
-                        fontSize: '1rem', cursor: 'pointer', width: '100%',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
-                        transition: 'all 0.2s ease'
-                    }}
-                >
-                    {enviandoReset ? 'Enviando...' : '📧 Enviar correo para cambiar contraseña'}
-                </button>
-            </div>
+            {!esUsuarioGoogle && (
+                <div style={{ marginBottom: '1rem' }}>
+                    <h3 style={{ marginBottom: '0.5rem', color: 'var(--text-main)' }}>Seguridad de la Cuenta</h3>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
+                        Para proteger tu cuenta, los cambios de contraseña requieren verificación por correo electrónico.
+                    </p>
+                    <button 
+                        type="button" 
+                        onClick={manejarReestablecerPassword}
+                        disabled={enviandoReset || !usuario?.email}
+                        style={{
+                            padding: '0.75rem 1.25rem', borderRadius: '0.5rem',
+                            backgroundColor: 'var(--bg-input)', color: 'var(--primary)',
+                            border: '1px solid var(--primary)',
+                            fontSize: '1rem', cursor: 'pointer', width: '100%',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
+                            transition: 'all 0.2s ease'
+                        }}
+                    >
+                        {enviandoReset ? 'Enviando...' : '📧 Enviar correo para cambiar contraseña'}
+                    </button>
+                    <hr style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '1rem 0' }} />
+                </div>
+            )}
 
             <hr style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '0.5rem 0' }} />
 

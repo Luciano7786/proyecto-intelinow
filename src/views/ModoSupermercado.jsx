@@ -11,8 +11,44 @@ import BotonFlotante from '../components/BotonFlotante';
 export default function ModoSupermercado() {
   const { carrito, totalGasto, agregarProducto, eliminarProducto, limpiarCarrito } = usarCompras();
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [itemEditando, setItemEditando] = useState(null);
   const [mostrarAnalisis, setMostrarAnalisis] = useState(false);
   const [mostrarResumen, setMostrarResumen] = useState(false);
+
+  // Lógica de Categorización
+  const prioritarios = carrito.filter(i => i.prioridad === 'urgente' || i.prioridad === 'pronto');
+  const noPrioritarios = carrito.filter(i => i.prioridad === 'no urgente');
+
+  const renderLista = (lista, titulo, esRojo = false) => (
+    <div style={{ 
+        marginBottom: '2rem',
+        border: esRojo ? '2px solid #FECACA' : 'none',
+        borderRadius: '1rem',
+        backgroundColor: esRojo ? '#FEF2F2' : 'transparent',
+        padding: esRojo ? '1rem' : '0'
+    }}>
+        {titulo && <h4 style={{ 
+            color: esRojo ? '#DC2626' : 'var(--text-main)', 
+            marginBottom: '1rem',
+            borderBottom: esRojo ? '1px solid #FECACA' : 'none',
+            paddingBottom: '0.5rem'
+        }}>{titulo}</h4>}
+        
+        <div className="grid-responsive">
+            {[...lista].reverse().map((item) => (
+                <TarjetaProducto 
+                    key={item.id} 
+                    item={item} 
+                    onEliminar={eliminarProducto} 
+                    onEditar={(producto) => {
+                        setItemEditando(producto);
+                        setMostrarFormulario(true);
+                    }}
+                />
+            ))}
+        </div>
+    </div>
+  );
 
   return (
     <div className="animate-fade-in">
@@ -62,13 +98,16 @@ export default function ModoSupermercado() {
         )}
       </div>
 
-      {/* Lista de Productos (Refactorizada) */}
-      <div className="grid-responsive" style={{ paddingBottom: '80px' }}>
+      {/* Lista de Productos (Categorizada) */}
+      <div style={{ paddingBottom: '80px' }}>
         {carrito.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--text-muted)', border: '2px dashed var(--border-light)', borderRadius: 'var(--radius-lg)', gridColumn: '1/-1' }}>
             <p>El carrito está vacío.</p>
             <button 
-              onClick={() => setMostrarFormulario(true)}
+              onClick={() => {
+                setItemEditando(null);
+                setMostrarFormulario(true);
+              }}
               className="btn btn-primary"
               style={{ marginTop: '1rem' }}
             >
@@ -76,26 +115,31 @@ export default function ModoSupermercado() {
             </button>
           </div>
         ) : (
-          [...carrito].reverse().map((item) => (
-            <TarjetaProducto 
-                key={item.id} 
-                item={item} 
-                onEliminar={eliminarProducto} 
-            />
-          ))
+            <>
+                {prioritarios.length > 0 && renderLista(prioritarios, '🚨 Prioridad Alta & Media')}
+                {noPrioritarios.length > 0 && renderLista(noPrioritarios, '⏳ Productos No Urgentes', true)}
+            </>
         )}
       </div>
 
       {/* Botón Flotante (Refactorizado) */}
-      <BotonFlotante onClick={() => setMostrarFormulario(true)} />
+      <BotonFlotante onClick={() => {
+          setItemEditando(null);
+          setMostrarFormulario(true);
+      }} />
 
       {mostrarFormulario && (
         <FormularioProducto 
+          valoresIniciales={itemEditando}
           alGuardar={(producto) => {
             agregarProducto(producto);
             setMostrarFormulario(false);
+            setItemEditando(null);
           }}
-          alCancelar={() => setMostrarFormulario(false)}
+          alCancelar={() => {
+            setMostrarFormulario(false);
+            setItemEditando(null);
+          }}
         />
       )}
 
