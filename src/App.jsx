@@ -150,22 +150,11 @@ function ContenidoApp() {
         )}
         
         {/* Header Superior - Logo y Título */}
-        <header style={{
-          backgroundColor: 'var(--bg-card)',
-          borderBottom: '1px solid var(--border-color)',
-          padding: '1rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'sticky',
-          top: !enLinea ? '36px' : 0, // Ajuste para el banner
-          zIndex: 40,
-          transition: 'background-color 0.3s ease, top 0.3s ease'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', maxWidth: '1024px', width: '100%', margin: '0 auto' }}>
+        <header className="app-header glass-panel">
+          <div className="app-header-content">
              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <Logo size="small" />
-                <h1 style={{ fontSize: '1.25rem', color: 'var(--text-main)', margin: 0 }}>InteliNow</h1>
+                <h1>InteliNow</h1>
              </div>
 
              <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -173,37 +162,20 @@ function ContenidoApp() {
                {/* Botón Perfil */}
                <button
                  onClick={() => setMostrarPerfil(true)}
-                 className="btn"
-                 style={{
-                   background: 'var(--bg-input)',
-                   padding: '0.25rem',
-                   border: '1px solid var(--border-color)',
-                   borderRadius: '50%',
-                   width: '2.5rem', height: '2.5rem',
-                   overflow: 'hidden',
-                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                   cursor: 'pointer'
-                 }}
+                 className="icon-btn"
                  title="Mi Perfil"
                >
                  {perfil?.foto ? (
-                   <img src={perfil.foto} alt="Perfil" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                   <img src={perfil.foto} alt="Perfil" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
                  ) : (
-                   <span style={{ fontSize: '1.2rem' }}>👤</span>
+                   <span>👤</span>
                  )}
                </button>
 
                {/* Botón de Grupos */}
                <button 
                  onClick={() => setMostrarModalGrupos(true)}
-                 className="btn"
-                 style={{ 
-                   background: 'var(--bg-input)', 
-                   color: 'var(--primary)',
-                   padding: '0.5rem', 
-                   fontSize: '1.2rem',
-                   border: '1px solid var(--border-color)'
-                 }}
+                 className="icon-btn"
                  title="Listas Compartidas"
                  aria-label="Listas Compartidas"
                >
@@ -212,13 +184,7 @@ function ContenidoApp() {
 
                <button 
                  onClick={alternarTema}
-                 className="btn"
-                 style={{ 
-                   background: 'var(--bg-input)', 
-                   padding: '0.5rem', 
-                   fontSize: '1.2rem',
-                   border: '1px solid var(--border-color)'
-                 }}
+                 className="icon-btn"
                  aria-label="Cambiar Tema"
                >
                  {tema === 'light' ? '🌙' : '☀️'}
@@ -226,14 +192,8 @@ function ContenidoApp() {
                
                <button 
                  onClick={manejarCierreSesion}
-                 className="btn"
-                 style={{ 
-                   background: 'none', 
-                   color: '#EF4444',
-                   padding: '0.5rem', 
-                   fontSize: '1.2rem',
-                   border: '1px solid var(--border-color)'
-                 }}
+                 className="icon-btn"
+                 style={{ color: 'var(--danger)' }}
                  title="Cerrar Sesión"
                  aria-label="Cerrar Sesión"
                >
@@ -259,7 +219,7 @@ function ContenidoApp() {
         )}
 
         {/* Navegación */}
-        <nav className="bottom-nav">
+        <nav className="bottom-nav glass-panel">
           <BotonNav 
             activo={vistaActual === 'stock'} 
             alHacerClick={() => setVistaActual('stock')}
@@ -301,7 +261,7 @@ function BotonNav({ activo, alHacerClick, icono, etiqueta }) {
   return (
     <button 
       onClick={alHacerClick}
-      className={`nav-btn ${activo ? 'active' : ''}`}
+      className={`nav-item ${activo ? 'active' : ''}`}
     >
       <span>{icono}</span>
       <span>{etiqueta}</span>

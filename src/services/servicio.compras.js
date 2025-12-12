@@ -22,26 +22,26 @@ export const ServicioCompras = {
   suscribirseNecesidades: (idGrupo, callback) => {
     if (!idGrupo) return () => {};
 
-    const q = query(
+    const consulta = query(
         collection(db, COLECCION_NECESIDADES), 
         where("groupId", "==", idGrupo) 
     );
 
     // onSnapshot devuelve una función para desuscribirse
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const necesidades = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const desuscribir = onSnapshot(consulta, (instantanea) => {
+      const necesidades = instantanea.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       callback(necesidades);
     });
 
-    return unsubscribe;
+    return desuscribir;
   },
 
   // Método Legacy para migration o carga inicial si se requiere
   obtenerNecesidadesLegacy: async (idUsuario) => {
     try {
-      const q = query(collection(db, COLECCION_NECESIDADES), where("userId", "==", idUsuario));
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const consulta = query(collection(db, COLECCION_NECESIDADES), where("userId", "==", idUsuario));
+      const instantanea = await getDocs(consulta);
+      return instantanea.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     } catch (error) {
       console.error("Error al obtener necesidades legacy:", error);
       return [];
@@ -91,17 +91,17 @@ export const ServicioCompras = {
   vaciarNecesidades: async (idGrupo) => {
     if (!idGrupo) return;
     try {
-        const q = query(collection(db, COLECCION_NECESIDADES), where("groupId", "==", idGrupo));
-        const snapshot = await getDocs(q);
+        const consulta = query(collection(db, COLECCION_NECESIDADES), where("groupId", "==", idGrupo));
+        const instantanea = await getDocs(consulta);
         
-        if (snapshot.empty) return; // Nada que borrar
+        if (instantanea.empty) return; // Nada que borrar
 
-        const batch = writeBatch(db);
-        snapshot.docs.forEach((doc) => {
-            batch.delete(doc.ref);
+        const lote = writeBatch(db);
+        instantanea.docs.forEach((doc) => {
+            lote.delete(doc.ref);
         });
 
-        await batch.commit();
+        await lote.commit();
     } catch (error) {
         console.error("Error al vaciar necesidades:", error);
         throw error;
@@ -111,28 +111,28 @@ export const ServicioCompras = {
   // Método para MIGRAR datos de un usuario a un grupo
   migrarDatosUsuarioAGrupo: async (idUsuario, idGrupo) => {
     try {
-        const q = query(collection(db, COLECCION_NECESIDADES), where("userId", "==", idUsuario));
-        const snapshot = await getDocs(q);
+        const consulta = query(collection(db, COLECCION_NECESIDADES), where("userId", "==", idUsuario));
+        const instantanea = await getDocs(consulta);
         
-        const batch = writeBatch(db);
-        let count = 0;
+        const lote = writeBatch(db);
+        let contador = 0;
 
-        snapshot.docs.forEach((documento) => {
+        instantanea.docs.forEach((documento) => {
             const data = documento.data();
             // Solo migrar si no tiene groupId asignado
             if (!data.groupId) {
                 const docRef = doc(db, COLECCION_NECESIDADES, documento.id);
                 // Mantenemos userId pero agregamos groupId
-                batch.update(docRef, { 
+                lote.update(docRef, { 
                     groupId: idGrupo
                 });
-                count++;
+                contador++;
             }
         });
         
-        if (count > 0) {
-            await batch.commit();
-            console.log(`Se migraron ${count} items al grupo ${idGrupo}`);
+        if (contador > 0) {
+            await lote.commit();
+            console.log(`Se migraron ${contador} items al grupo ${idGrupo}`);
         }
     } catch (e) {
         console.error("Error migrando datos:", e);

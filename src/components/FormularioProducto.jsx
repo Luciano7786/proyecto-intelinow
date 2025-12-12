@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { usarCompras } from '../context/ContextoCompras';
 
 const CATEGORIAS = [
@@ -29,28 +29,27 @@ export default function FormularioProducto({ alGuardar, alCancelar }) {
     disponibleEnCasa: 0
   });
 
-  // Auto-completar stock si existe
-  useEffect(() => {
-      if (!datosFormulario.descripcion) return;
-      const term = datosFormulario.descripcion.toLowerCase().trim();
-      const itemStock = stock.find(s => s.nombreNormalizado === term);
-      
-      if (itemStock && itemStock.cantidad !== datosFormulario.disponibleEnCasa) {
-          setDatosFormulario(prev => ({ 
-              ...prev, 
-              disponibleEnCasa: itemStock.cantidad 
-          }));
-      }
-  }, [datosFormulario.descripcion, stock]);
-
-
-
   const manejarCambio = (e) => {
     const { name, value } = e.target;
-    setDatosFormulario(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    
+    setDatosFormulario(prev => {
+        const nuevosDatos = {
+          ...prev,
+          [name]: value
+        };
+
+        // Auto-completar stock al escribir descripción
+        if (name === 'descripcion') {
+            const term = value.toLowerCase().trim();
+            const itemStock = stock.find(s => s.nombreNormalizado === term);
+            
+            if (itemStock) {
+                nuevosDatos.disponibleEnCasa = itemStock.cantidad;
+            }
+        }
+        
+        return nuevosDatos;
+    });
   };
 
   const consultarStock = (e) => {
@@ -155,7 +154,7 @@ export default function FormularioProducto({ alGuardar, alCancelar }) {
             </div>
           </div>
 
-          {/* Metrics Card Removed */}
+          {/* Tarjeta de métricas eliminada */}
 
           <div className="input-group">
             <label className="label">Prioridad</label>
@@ -181,12 +180,12 @@ export default function FormularioProducto({ alGuardar, alCancelar }) {
                     type="number" 
                     name="disponibleEnCasa" 
                     value={datosFormulario.disponibleEnCasa} 
-                    onChange={manejarCambio} 
+                    readOnly
                     className="input" 
                     step="0.001" 
                     min="0" 
-                    placeholder="Opcional"
-                    style={{ flex: 1 }}
+                    placeholder="Auto"
+                    style={{ flex: 1, backgroundColor: '#f9fafb', cursor: 'not-allowed' }}
                   />
                   <button 
                     type="button"

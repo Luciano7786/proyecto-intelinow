@@ -10,7 +10,7 @@ export default function InicioSesion() {
   const [modoRegistro, setModoRegistro] = useState(false);
   const [honeypot, setHoneypot] = useState(''); // Estado para Honeypot
   
-  // Rate Limiting Local
+  // Límite de tasa local (Rate Limiting)
   const [intentosFallidos, setIntentosFallidos] = useState(0);
   const [bloqueadoHasta, setBloqueadoHasta] = useState(null);
 
@@ -87,7 +87,7 @@ export default function InicioSesion() {
     } catch (error) {
       console.error(error);
       
-      // Manejo de Intentos Fallidos (Hardening)
+      // Manejo de Intentos Fallidos (Seguridad)
       const nuevosIntentos = intentosFallidos + 1;
       setIntentosFallidos(nuevosIntentos);
       if (nuevosIntentos >= 3) {

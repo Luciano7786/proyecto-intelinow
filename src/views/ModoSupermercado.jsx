@@ -20,7 +20,7 @@ export default function ModoSupermercado() {
 
   return (
     <div className="animate-fade-in">
-      {/* Header Sticky: Totales y Presupuesto */}
+      {/* Encabezado Fijo: Totales y Presupuesto */}
       <div style={{ position: 'sticky', top: '75px', zIndex: 30, marginBottom: '1.5rem' }}>
         <ControlPresupuesto />
         

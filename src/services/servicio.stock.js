@@ -17,17 +17,17 @@ export const ServicioStock = {
   suscribirseStock: (idGrupo, callback) => {
     if (!idGrupo) return () => {};
 
-    const q = query(
+    const consulta = query(
         collection(db, COLECCION_STOCK), 
         where("groupId", "==", idGrupo) 
     );
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const desuscribir = onSnapshot(consulta, (instantanea) => {
+      const items = instantanea.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       callback(items);
     });
 
-    return unsubscribe;
+    return desuscribir;
   },
 
   // Actualizar o crear un item de stock

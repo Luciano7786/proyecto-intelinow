@@ -15,9 +15,9 @@ auth.languageCode = 'es';
 
 export const ServicioAutenticacion = {
   // Registro de nuevo usuario
-  registrarUsuario: async (email, password) => {
+  registrarUsuario: async (correo, contraseña) => {
     try {
-      const credencialUsuario = await createUserWithEmailAndPassword(auth, email, password);
+      const credencialUsuario = await createUserWithEmailAndPassword(auth, correo, contraseña);
       return credencialUsuario.user;
     } catch (error) {
       throw _manejarError(error);
@@ -25,9 +25,9 @@ export const ServicioAutenticacion = {
   },
 
   // Login de usuario existente
-  iniciarSesion: async (email, password) => {
+  iniciarSesion: async (correo, contraseña) => {
     try {
-      const credencialUsuario = await signInWithEmailAndPassword(auth, email, password);
+      const credencialUsuario = await signInWithEmailAndPassword(auth, correo, contraseña);
       return credencialUsuario.user;
     } catch (error) {
       throw _manejarError(error);
@@ -37,9 +37,9 @@ export const ServicioAutenticacion = {
   // Login con Google
   iniciarSesionGoogle: async () => {
     try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      return result.user;
+      const proveedor = new GoogleAuthProvider();
+      const resultado = await signInWithPopup(auth, proveedor);
+      return resultado.user;
     } catch (error) {
       throw _manejarError(error);
     }

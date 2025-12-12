@@ -192,11 +192,11 @@ export const ProveedorCompras = ({ children }) => {
         }
     });
 
-    // --- NUEVO: SUSCRIPCIÓN CARRITO COMPARTIDO ---
+    // --- SUSCRIPCIÓN CARRITO COMPARTIDO ---
     const desuscribirCarrito = ServicioCarrito.suscribirseCarrito(grupoActual, (nuevosItems) => {
         if (!cancelado) {
             setCarrito(nuevosItems);
-            // Ya no guardamos en localStorage, es cloud-first
+            // Ya no guardamos en localStorage, prioridad nube
         }
     });
 
